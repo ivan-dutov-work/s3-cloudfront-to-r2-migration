@@ -26,12 +26,9 @@ resource "terraform_data" "r2_custom_domain" {
   }
 
   provisioner "local-exec" {
-    command = <<-EOT
-      curl -sf -X PUT \
-        "https://api.cloudflare.com/client/v4/accounts/${self.input.account_id}/r2/buckets/${self.input.bucket}/custom_domains" \
-        -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-        -H "Content-Type: application/json" \
-        --data '{"domain":"${self.input.domain}","zoneId":"${self.input.zone_id}","enabled":true}'
+    interpreter = ["PowerShell", "-Command"]
+    command     = <<-EOT
+      Invoke-RestMethod -Uri "https://api.cloudflare.com/client/v4/accounts/${self.input.account_id}/r2/buckets/${self.input.bucket}/domains/custom" -Method Post -Headers @{ "Authorization" = "Bearer $env:CLOUDFLARE_API_TOKEN"; "Content-Type" = "application/json" } -Body '{"domain":"${self.input.domain}","zoneId":"${self.input.zone_id}","enabled":true}'
     EOT
   }
 }
