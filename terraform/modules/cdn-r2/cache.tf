@@ -17,6 +17,8 @@ resource "cloudflare_ruleset" "cache_rules" {
 
   # Rule 1: Cache static assets for 1 year.
   # Content-hashed filenames from the Astro build make this safe.
+  # CRITICAL: Only cache 200 responses for 1 year. Cache 404s for 60 seconds.
+  # Without this, a single missing asset gets cached as 404 at edge for a year.
   rules {
     action = "set_cache_settings"
     action_parameters {
@@ -24,6 +26,17 @@ resource "cloudflare_ruleset" "cache_rules" {
       edge_ttl {
         mode    = "override_origin"
         default = 31536000
+        status_code_ttl {
+          status_code = 404
+          value       = 60
+        }
+        status_code_ttl {
+          status_code_range {
+            from = 500
+            to   = 599
+          }
+          value = 0
+        }
       }
       browser_ttl {
         mode    = "override_origin"
@@ -31,7 +44,7 @@ resource "cloudflare_ruleset" "cache_rules" {
       }
     }
     expression  = "(http.request.uri.path.extension in {\"js\" \"css\" \"jpg\" \"jpeg\" \"png\" \"gif\" \"svg\" \"webp\" \"avif\" \"woff\" \"woff2\" \"ico\"})"
-    description = "Cache static assets for 1 year"
+    description = "Cache static assets for 1 year (200s only), 404s for 60s"
     enabled     = true
   }
 

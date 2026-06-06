@@ -17,4 +17,5 @@ resource "cloudflare_record" "site_routing" {
   # Migration note: set proxied = true and update content to the R2/Workers
   # hostname once the Cloudflare stack is live.
   proxied = false
+  ttl     = 60 # Changed from default for faster propagation during migration
 }

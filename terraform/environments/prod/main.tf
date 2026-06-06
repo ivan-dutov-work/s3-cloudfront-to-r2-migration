@@ -31,12 +31,13 @@ module "cdn" {
   certificate_arn             = module.certificate.certificate_arn
 }
 
-module "dns" {
-  source                 = "../../modules/dns"
-  cloudflare_zone_id     = var.cloudflare_zone_id
-  domain_name            = var.domain_name
-  cloudfront_domain_name = module.cdn.cloudfront_domain_name
-}
+# REMOVE or comment out the old DNS module:
+# module "dns" {
+#   source                 = "../../modules/dns"
+#   cloudflare_zone_id     = var.cloudflare_zone_id
+#   domain_name            = var.domain_name
+#   cloudfront_domain_name = module.cdn.cloudfront_domain_name
+# }
 
 module "ci" {
   source                      = "../../modules/ci"
@@ -60,7 +61,7 @@ module "storage_r2" {
 
   # Set to true during Phase 4 (DNS cutover) to bind the custom domain to R2.
   # This immediately flips live traffic from CloudFront to Cloudflare.
-  enable_domain = false
+  enable_domain = true
 }
 
 module "cdn_r2" {
