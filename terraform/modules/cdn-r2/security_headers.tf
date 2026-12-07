@@ -1,6 +1,3 @@
-# Security response headers — replaces aws_cloudfront_response_headers_policy.
-# Injects HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy,
-# and X-XSS-Protection on all responses via a Transform Rule.
 resource "cloudflare_ruleset" "security_headers" {
   zone_id = var.cloudflare_zone_id
   name    = "Security Response Headers"
@@ -19,7 +16,7 @@ resource "cloudflare_ruleset" "security_headers" {
       headers {
         name      = "Strict-Transport-Security"
         operation = "set"
-        value     = "max-age=31536000; includeSubDomains; preload"
+        value     = "max-age=31536000"
       }
 
       headers {
@@ -40,8 +37,8 @@ resource "cloudflare_ruleset" "security_headers" {
         value     = "1; mode=block"
       }
     }
-    expression  = "true"
-    description = "Add security response headers to all responses"
+    expression  = "(http.host eq \"${var.domain_name}\")"
+    description = "Add security response headers to ${var.domain_name}"
     enabled     = true
   }
 }

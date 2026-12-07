@@ -1,0 +1,4 @@
+domain_name           = "s3-to-r2.ivan-dutov.com"
+bucket_name           = "s3-to-r2-gallery"
+cloudflare_account_id = ""
+cloudflare_zone_id    = ""

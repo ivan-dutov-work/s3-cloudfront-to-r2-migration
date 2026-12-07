@@ -1,13 +1,4 @@
-# Cloudflare Worker for subdirectory index.html resolution + custom 404 pages.
-#
-# Replaces:
-#   - CloudFront custom_error_response blocks (404 handling)
-#   - CloudFront default_root_object behavior for subdirectories
-#
-# R2 custom domains do NOT resolve /gallery/ → /gallery/index.html
-# and do NOT serve custom error pages for missing objects.
-# This Worker fills both gaps.
-
+# R2 custom domains neither resolve /dir/ to /dir/index.html nor serve a custom 404.
 resource "cloudflare_workers_script" "error_pages" {
   account_id = var.cloudflare_account_id
   name       = "error-pages-${replace(var.domain_name, ".", "-")}"
