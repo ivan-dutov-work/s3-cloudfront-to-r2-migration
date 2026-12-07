@@ -25,7 +25,7 @@ variable "domain_name" {
 }
 
 variable "enable_domain" {
-  description = "Whether to create the R2 custom domain binding (DNS cutover). Set to true only in Phase 4."
+  description = "Whether to create the R2 custom domain binding (DNS cutover)."
   type        = bool
   default     = false
 }

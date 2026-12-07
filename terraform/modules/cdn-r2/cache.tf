@@ -8,7 +8,6 @@ terraform {
 }
 
 # Cache static assets aggressively, revalidate HTML on every request.
-# Replaces CloudFront default_cache_behavior + Managed-CachingOptimized policy.
 resource "cloudflare_ruleset" "cache_rules" {
   zone_id = var.cloudflare_zone_id
   name    = "R2 Cache Rules"
@@ -43,7 +42,7 @@ resource "cloudflare_ruleset" "cache_rules" {
         default = 31536000
       }
     }
-    expression  = "(http.request.uri.path.extension in {\"js\" \"css\" \"jpg\" \"jpeg\" \"png\" \"gif\" \"svg\" \"webp\" \"avif\" \"woff\" \"woff2\" \"ico\"})"
+    expression  = "(http.host eq \"${var.domain_name}\" and http.request.uri.path.extension in {\"js\" \"css\" \"jpg\" \"jpeg\" \"png\" \"gif\" \"svg\" \"webp\" \"avif\" \"woff\" \"woff2\" \"ico\"})"
     description = "Cache static assets for 1 year (200s only), 404s for 60s"
     enabled     = true
   }
@@ -62,7 +61,7 @@ resource "cloudflare_ruleset" "cache_rules" {
         mode = "respect_origin"
       }
     }
-    expression  = "(http.request.uri.path.extension eq \"html\" or http.request.uri.path eq \"/\")"
+    expression  = "(http.host eq \"${var.domain_name}\" and (http.request.uri.path.extension eq \"html\" or http.request.uri.path eq \"/\"))"
     description = "Revalidate HTML on every request"
     enabled     = true
   }

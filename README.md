@@ -2,75 +2,53 @@
 
 Companion repository for the article **"Migrating a Static Website from AWS S3+CloudFront to Cloudflare R2 to Reduce Costs"**, written as part of the work at [Halo Lab](https://www.halo-lab.com).
 
-The article walks through a real migration of a photography gallery site ([thrigma.org](https://thrigma.org)) from AWS S3+CloudFront to Cloudflare R2, covering the data migration, Terraform infrastructure, CI/CD update, zero-downtime DNS cutover, and AWS cleanup.
+The article walks through a real migration of a photography gallery site from AWS S3+CloudFront to Cloudflare R2, covering the data migration, Terraform infrastructure, CI/CD update, zero-downtime DNS cutover, and AWS cleanup. The demo runs at [s3-to-r2.ivan-dutov.com](https://s3-to-r2.ivan-dutov.com).
+
+This branch holds the state after the migration. The AWS (before) modules and workflows are preserved at the [`aws-and-cloudflare`](../../tree/aws-and-cloudflare) tag.
 
 ## Repository structure
 
 ```
-├── src/pages/          # Demo site — Astro-based photo gallery
-├── public/gallery/     # 100 sample gallery photos
-├── terraform/          # Infrastructure as code
-│   ├── environments/prod/  # Deployment environment
+├── src/pages/          # Demo site: Astro-based photo gallery
+├── scripts/            # Downloads the 100 sample photos into public/gallery/
+├── terraform/
+│   ├── environments/prod/
 │   └── modules/
-│       ├── storage/    # AWS S3 (before)
-│       ├── cdn/        # AWS CloudFront (before)
-│       ├── storage-r2/ # Cloudflare R2 (after)
-│       └── cdn-r2/     # Cloudflare cache rules + Workers (after)
+│       ├── storage-r2/ # R2 bucket and custom domain
+│       └── cdn-r2/     # Cache rules, security headers, Worker
 ├── specs/
 │   ├── article/        # Article source and assets
 │   └── charts/         # Cost comparison charts (Python)
-└── .github/workflows/  # GitHub Actions deploy workflows
+└── .github/workflows/
 ```
 
 ## Demo site
 
-The demo site is the photo gallery used as the running example throughout the article.
-
 ```sh
 bun install
+bun run fetch-images
 bun dev        # localhost:4321
-bun build
-bun preview
+bun run build
 ```
 
 ## Terraform
 
-The Terraform configs in `terraform/` are production-ready and validated against the `thrigma.org` deployment. Both the AWS (before) and Cloudflare (after) module sets are included for direct comparison.
+```sh
+cp .env.example .env                 # fill in, then:
+set -a; source .env; set +a
 
-### Credentials setup
-
-Create a `.env` file from the template:
-
-```bash
-cp .env.example .env
-```
-
-Add your AWS credentials to `.env`:
-
-```bash
-aws configure export-credentials --format env-no-export > .env
-```
-
-Load credentials before running Terraform:
-
-**PowerShell (Windows):**
-```powershell
-.\scripts\load-env.ps1
-```
-
-**Bash/Zsh (macOS/Linux):**
-```bash
-source ./scripts/load-env.sh
-```
-
-### Deploy
-
-```bash
 cd terraform/environments/prod
+cp terraform.tfvars.example terraform.tfvars
 terraform init
 terraform plan
 terraform apply
 ```
+
+State is local, so apply from one machine and keep `terraform.tfstate`.
+
+The cache rules and security headers apply only to `domain_name`. Each zone has a single ruleset per phase, so merge these rules into any your zone already has.
+
+Cloudflare provider v4 has no resource for R2 custom domains, so `storage-r2/domain.tf` binds the domain through the API.
 
 ## Article
 

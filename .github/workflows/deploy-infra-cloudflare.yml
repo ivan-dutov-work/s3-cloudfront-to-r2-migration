@@ -66,7 +66,6 @@ jobs:
             -var="domain_name=${{ secrets.TF_VAR_DOMAIN_NAME }}" \
             -var="cloudflare_zone_id=${{ secrets.TF_VAR_CLOUDFLARE_ZONE_ID }}" \
             -var="bucket_name=${{ secrets.TF_VAR_BUCKET_NAME }}" \
-            -var="github_repo=${{ secrets.TF_VAR_GITHUB_REPO }}" \
             -out=tfplan
         continue-on-error: true
 
